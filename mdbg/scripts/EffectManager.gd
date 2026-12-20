@@ -135,7 +135,7 @@ func Arc_Reactor():
 
 func Astonishing_Strength():
 	var c = await hand.deck.reveal()
-	if not c:
+	if not c or c.identifier != "Hero":
 		return
 	if c.cost <= 2:
 		hand.drawCard()
@@ -143,7 +143,7 @@ func Astonishing_Strength():
 
 func Great_Responsibility():
 	var c = await hand.deck.reveal()
-	if not c:
+	if not c or c.identifier != "Hero":
 		return
 	if c.cost <= 2:
 		hand.drawCard()
@@ -152,7 +152,7 @@ func Great_Responsibility():
 func Web_Shooters():
 	hand.saveBystander()
 	var c = await hand.deck.reveal()
-	if not c:
+	if not c or c.identifier != "Hero":
 		return
 	if c.cost <= 2:
 		hand.drawCard()
@@ -163,9 +163,7 @@ func The_Amazing_Spiderman():
 	var nc = 0
 	for i in c:
 		if i.cost <= 2:
-			hand.deck.cards.erase(i)
-			hand.addCardToHand(i)
-			hand.deck.updateDrawCount()
+			hand.drawCard(i)
 		else:
 			nc += 1
 	if nc > 1:
@@ -212,6 +210,9 @@ func Optic_Blast_prereq():
 # This can actually just be null function, needs some functionality in the discard code
 # Event - prevent discard
 # Unending Energy
+func Unending_Energy_handler(c):
+	var resp = await $"../BlackScreen".customChoices(["Keep", "Discard"], [], c, "Keep or Discard", true)
+	return false if resp == 1 else true
 
 func XMen_United():
 	var c = hand.teamCount(GameData.Teams.XMEN, true, false)
@@ -284,8 +285,11 @@ func Psychic_Link(choice=0):
 	if $"../..".playerCount > 1 and $"..".yourTurn:
 		assert(choice == 0, "Fucked up pl")
 		$"../..".socket.send_text("CardEffect:Emma Frost-Psychic Link:1")
-	var count = $"../PlayerHand".teamCount(GameData.Teams.XMEN, true, true)
-	if count > 0:
+	#var count = $"../PlayerHand".teamCount(GameData.Teams.XMEN, true, true)
+	$"../BlackScreen".toggleLockCheck()
+	var r = await $"../BlackScreen".revealCards(1, "Reveal XMEN card to draw 1", func(c): return c.identifier == "Hero" and c.team == GameData.Teams.XMEN and c != $"../PlayerHand".cardBeingPlayed)
+	$"../BlackScreen".toggleLockCheck()
+	if r:
 		hand.drawCard()
 
 
@@ -548,6 +552,8 @@ func God_of_Thunder():
 func Stack_the_Deck():
 	$"../PlayerHand".drawCard()
 	$"../PlayerHand".drawCard()
+	while $"../PlayerHand".playerHand[0].isMoving:
+		await get_tree().create_timer(.1).timeout
 	var r = await $"../BlackScreen".customCardChoices(1, 1, "Put on top of Deck", $"../PlayerHand".playerHand, true, "Choose card to put on top of your deck")
 	if r:
 		r = r[0]
@@ -557,9 +563,15 @@ func Stack_the_Deck():
 		r.position = Vector2(-312, 1612)
 
 func Card_Shark():
-	var c = $"../PlayerHand".deck.getTop(1)
-	if c.identifier == "Hero" and c.team == GameData.Teams.XMEN:
-		$"../PlayerHand".drawCard()
+	#var c = $"../PlayerHand".deck.getTop(1)
+	#if c.identifier == "Hero" and c.team == GameData.Teams.XMEN:
+		#$"../PlayerHand".drawCard()
+	
+	var c = await hand.deck.reveal()
+	if not c or c.identifier != "Hero":
+		return
+	if c.team == GameData.Teams.XMEN:
+		hand.drawCard()
 
 
 var gambitMutex = Mutex.new()
@@ -630,7 +642,9 @@ func editGambitData(key, value):
 	gambitMutex.unlock()
 
 func High_Stakes_Jackpot():
-	var c = $"../PlayerHand".deck.getTop(1)
+	var c = await hand.deck.reveal()
+	if not c or c.identifier != "Hero":
+		return
 	if c.cost > 0:
 		res.addAttack(c.cost)
 
@@ -800,6 +814,7 @@ func editRogueData(key, value):
 	SA_data[key] = value
 	saDataCount += 1
 	rogueMutex.unlock()
+
 # General funcs
 
 func effect(card, args=[]):
@@ -999,9 +1014,14 @@ func Maestro_fight():
 		await $"../BlackScreen".chooseCardKO(count, count, ["hand", "played"], heroFilter, str("KO ", count, " heroes from hand and played"))
 
 func Zzzax_fight_esc():
-	var count = $"../PlayerHand".classCount(GameData.Classes.STRENGTH, false, true)
-	if count == 0:
+	$"../BlackScreen".toggleLockCheck()
+	var r = await $"../BlackScreen".revealCards(1, "Reveal a STRENGTH hero or gain a wound", func(n): return n.identifier == "Hero" and n.isClass(GameData.Classes.STRENGTH))
+	$"../BlackScreen".toggleLockCheck()
+	if not r:
 		await $"../PlayerHand".addWound(1)
+	#var count = $"../PlayerHand".classCount(GameData.Classes.STRENGTH, false, true)
+	#if count == 0:
+		#await $"../PlayerHand".addWound(1)
 
 func Blob_prereq():
 	return $"../PlayerHand".teamCount(GameData.Teams.XMEN, false, true) > 0
@@ -1020,11 +1040,20 @@ func Mystique_esc():
 	await $"../Scheme".twist()
 
 func Sabretooth_fight_esc():
-	if $"../PlayerHand".teamCount(GameData.Teams.XMEN, false, true) == 0:
-		$"../PlayerHand".addWound(1)
+	#if $"../PlayerHand".teamCount(GameData.Teams.XMEN, false, true) == 0:
+		#$"../PlayerHand".addWound(1)
+	
+	$"../BlackScreen".toggleLockCheck()
+	var r = await $"../BlackScreen".revealCards(1, "Reveal an XMEN hero or gain a wound", func(n): return n.identifier == "Hero" and n.team == GameData.Teams.XMEN)
+	$"../BlackScreen".toggleLockCheck()
+	if not r:
+		await $"../PlayerHand".addWound(1)
 
 func FrostGiant_fight_esc():
-	if $"../PlayerHand".classCount(GameData.Classes.RANGED, false, true) == 0:
+	$"../BlackScreen".toggleLockCheck()
+	var r = await $"../BlackScreen".revealCards(1, "Reveal a RANGED hero or gain a wound", func(n): return n.identifier == "Hero" and n.isClass(GameData.Classes.RANGED))
+	$"../BlackScreen".toggleLockCheck()
+	if not r:
 		await $"../PlayerHand".addWound(1)
 
 func Destroyer_fight():
@@ -1054,7 +1083,10 @@ func Enchantress_fight():
 	$"../PlayerHand".drawCard()
 
 func Ymir_ambush():
-	if $"../PlayerHand".classCount(GameData.Classes.RANGED, false, true) == 0:
+	$"../BlackScreen".toggleLockCheck()
+	var r = await $"../BlackScreen".revealCards(1, "Reveal a RANGED hero or gain a wound", func(n): return n.identifier == "Hero" and n.isClass(GameData.Classes.RANGED))
+	$"../BlackScreen".toggleLockCheck()
+	if not r:
 		await $"../PlayerHand".addWound(1)
 
 func Ymir_fight():
@@ -1138,7 +1170,10 @@ func Paibok_fight_aop(choice: String):
 			$"../..".socket.send_text(str("Recruited:", ind))
 
 func Ultron_esc():
-	if $"../PlayerHand".classCount(GameData.Classes.TECH, false, true) == 0:
+	$"../BlackScreen".toggleLockCheck()
+	var r = await $"../BlackScreen".revealCards(1, "Reveal a TECH hero or gain a wound", func(n): return n.identifier == "Hero" and n.isClass(GameData.Classes.TECH))
+	$"../BlackScreen".toggleLockCheck()
+	if not r:
 		await $"../PlayerHand".addWound(1)
 
 func Whirlwind_fight():
@@ -1250,7 +1285,10 @@ func Red_Skull_Strike():
 
 func DrDoom_strike():
 	if $"../PlayerHand".playerHand.size() == 6:
-		if $"../PlayerHand".classCount(GameData.Classes.TECH, false, true) == 0:
+		$"../BlackScreen".toggleLockCheck()
+		var r = await $"../BlackScreen".revealCards(1, "Reveal a TECH hero or put 2 cards from your hand onto your deck", func(n): return n.identifier == "Hero" and n.isClass(GameData.Classes.TECH))
+		$"../BlackScreen".toggleLockCheck()
+		if not r:
 			$"../BlackScreen".toggleLockCheck()
 			$"../BlackScreen".addLockSkip(1)
 			var c = await $"../BlackScreen".customCardChoices(1, 1, "Put on top of deck", $"../PlayerHand".playerHand, true, "Put 1 card on top of deck (Chosen twice)")
@@ -1270,14 +1308,20 @@ func DrDoom_strike():
 					$"../PlayerHand".updateDeckCount()
 
 func Magneto_strike():
-	if $"../PlayerHand".teamCount(GameData.Teams.XMEN, false, true) == 0:
+	$"../BlackScreen".toggleLockCheck()
+	var r = await $"../BlackScreen".revealCards(1, "Reveal an XMEN hero or discard down to 4 cards", func(n): return n.identifier == "Hero" and n.team == GameData.Teams.XMEN)
+	$"../BlackScreen".toggleLockCheck()
+	if not r:
 		var dCount = $"../PlayerHand".playerHand.size() - 4
 		$"../BlackScreen".toggleLockCheck()
 		await $"../BlackScreen".chooseCardDiscard(dCount, dCount, false, str("Discard ", dCount, " cards from hand"))
 		$"../BlackScreen".toggleLockCheck()
 
 func Loki_strike():
-	if $"../PlayerHand".classCount(GameData.Classes.STRENGTH, false, true) == 0:
+	$"../BlackScreen".toggleLockCheck()
+	var r = await $"../BlackScreen".revealCards(1, "Reveal a STRENGTH hero or gain a wound", func(n): return n.identifier == "Hero" and n.isClass(GameData.Classes.STRENGTH))
+	$"../BlackScreen".toggleLockCheck()
+	if not r:
 		$"../PlayerHand".addWound(1)
 
 var mastermind_prereqs = {
@@ -1402,8 +1446,10 @@ func Crushing_Shockwave():
 
 func Crushing_Shockwave_aop(choice):
 	assert(int(choice) == 1)
-	if $"../PlayerHand".teamCount(GameData.Teams.XMEN, false, true) == 0:
-		$"../PlayerHand".addWound(2)
+	$"../BlackScreen".toggleLockCheck()
+	if not await $"../BlackScreen".revealCards(1, "Reveal an XMEN hero or gain a wound", func(n): return n.identifier == "Hero" and n.team == GameData.Teams.XMEN):
+		await $"../PlayerHand".addWound(2)
+	$"../BlackScreen".toggleLockCheck()
 
 func Electromagnetic_Bubble():
 	var c = []
@@ -1523,13 +1569,15 @@ func LegacyVirus_setup():
 
 func LegacyVirus_twist(t : int):
 	assert(t > 0)
-	if $"../PlayerHand".classCount(GameData.Classes.TECH, false, true) == 0:
+	$"../BlackScreen".toggleLockCheck()
+	var r = await $"../BlackScreen".revealCards(1, "Reveal a TECH hero or gain a wound", func(n): return n.identifier == "Hero" and n.isClass(GameData.Classes.TECH))
+	$"../BlackScreen".toggleLockCheck()
+	if not r:
 		await $"../PlayerHand".addWound(1)
 
 func NegativeZoneBreakout_twist(t : int):
 	assert(t > 0)
-	await $"../City".drawVilCard()
-	await $"../City".drawVilCard()
+	$"../City".owedCards += 2
 
 func SuperHeroCivilWar_setup():
 	if $"../..".playerCount > 3:
@@ -1557,7 +1605,7 @@ func MidtownBankRobbery_twist(t: int):
 			b = $"../Bystanders".draw()
 			if b:
 				$"../City".city[1].captureBystander(b)
-	await $"../City".drawVilCard()
+	$"../City".owedCards += 1
 
 func LeaderKillbot_twist(t: int):
 	for i in $"../Scheme".extraData:

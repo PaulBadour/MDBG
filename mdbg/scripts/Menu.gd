@@ -217,7 +217,7 @@ func _on_start_button_button_down() -> void:
 # Single player button
 func _on_single_button_button_down() -> void:
 	if $Username.text == "":
-		username="You"
+		username = "You"
 	else:
 		username = $Username.text
 	playerList = [username]
@@ -294,6 +294,7 @@ func setup(c = null):
 	if not c:
 		# GameData.BASE_VILLAINS.find(GameData.BROTHERHOOD_VILLAINS)
 		# GameData.BASE_HENCHMEN.find(GameData.HENCHMAN_DOOMBOTLEGION)
+		# GameData.Heros.ROGUE
 		var hench = []
 		var vils = []
 		var hlist = []
@@ -302,6 +303,7 @@ func setup(c = null):
 		if playerCount == 1:
 			while !GameData.BASE_SCHEMES[snum[0]].solo:
 				snum = generateChoices(1, GameData.BASE_SCHEMES.size())
+		#snum = [2]
 		code.append_array(snum)
 		var tempS = GameData.BASE_SCHEMES[code[0]]
 		if tempS.sName == "Negative Zone Prison Breakout":
@@ -313,6 +315,7 @@ func setup(c = null):
 		var mmind = GameData.BASE_MASTERMINDS[code[1]]
 		var leads = mmind.leads
 		
+		# MM does not follow leads clause in 1 player
 		if playerCount > 1:
 		# is henchman
 			if "team" in leads.keys():

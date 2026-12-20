@@ -71,7 +71,8 @@ func _ready() -> void:
 			kb.position = OOS
 			kb.addExtraText("Killbot: 3 Attack", "Killbot")
 			$"../Scheme".extraData.append(kb)
-			$"../Bystanders".draw()
+			var b = $"../Bystanders".draw()
+			kb.extraData = b
 			addCards(kb)
 	else:
 		for i in range(bystanderCount):

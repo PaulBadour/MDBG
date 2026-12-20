@@ -44,14 +44,7 @@ func _ready() -> void:
 
 func _input(event):
 	if event is InputEventKey and event.keycode == KEY_W and event.is_pressed() and !event.is_echo():
-		#return
-		#drawCard()
-		#print($"../KODeck".cards)
-		#$"../City".addBystander($"../Bystanders".draw())
 		addWound(1)
-		#print(classCount(GameData.Classes.STRENGTH, false))
-		#print(classCount(GameData.Classes.COVERT, false))
-		#print(deck.cards)
 
 func isCardInHand(card):
 	for i in playerHand:
@@ -155,7 +148,9 @@ func discardCard(c, endOfTurn = false):
 		return
 	if !endOfTurn:
 		if c.identifier == "Hero" and c.getFuncName() == "Cyclops-Unending Energy":
-			return
+			var r = await $"../EffectManager".Unending_Energy_handler(c)
+			if r:
+				return
 	playerHand.erase(c)
 	deck.discardCard(c)
 
@@ -163,8 +158,8 @@ func deleteCard(c):
 	playerHand.erase(c)
 	updateHandPositions()
 
-func drawCard():
-	var d = deck.draw()
+func drawCard(c=null):
+	var d = deck.draw(c)
 	if d:
 		addCardToHand(d)
 		extraDraws += 1
@@ -210,7 +205,7 @@ func _on_button_button_down() -> void:
 		played.erase(c)
 		if c not in holdover and c not in $"../KODeck".cards:
 			deck.discardCard(c)
-
+	
 	drawHand()
 	eventCards.clear()
 	$"../ModifierManager".removeModifiers($"../ModifierManager".Timing.END_OF_TURN)
@@ -222,16 +217,7 @@ func _on_button_button_down() -> void:
 			$"../..".socket.send_text("End Turn")
 	else:
 		$"..".newTurn()
-	#if extraTurn > 0:
-		#if $"..".PLAYER_COUNT > 1:
-			#$"../..".socket.send_text("Rewind Turn")
-		#else:
-			#$"..".newTurn()
-	#else:
-		#if $"..".PLAYER_COUNT > 1:
-			#$"../..".socket.send_text("End Turn")
-		#else:
-			#$"..".newTurn()
+	
 
 func holdoverCard(c):
 	if c in playerHand:

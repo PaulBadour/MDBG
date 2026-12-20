@@ -27,6 +27,7 @@ const MM_ZONE = [290, 510]
 var focused = null
 
 const OOS = Vector2(1217, -1224)
+var owedCards = 0
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -158,12 +159,13 @@ func _on_fight_button_down(autoKill=null) -> void:
 			
 			if card.team == "SecretSkrulls":
 				$"../PlayerHand".deck.discardCard(card.extraData)
+			elif card.team == "Scheme" and card.cardName == "Killbot":
+				$"../PlayerHand".vicPile.append(card.extraData)
 			else:
 				$"../PlayerHand".vicPile.append(card)
-			#if card.bystanders.size() > 0:
-				#card.removeExtraText("Bystanders")
-			#for i in card.bystanders:
-				#$"../PlayerHand".vicPile.append(i)
+			
+			$"../Chat".addText($"../Chat".linkCard(card) + " was defeated!")
+			
 			while card.bystanders.size() > 0:
 				$"../PlayerHand".vicPile.append(card.rescueBystander())
 			$"../PlayerHand".killOrRecruit = true
@@ -268,6 +270,7 @@ func calcCardPosition(ind):
 
 func drawVilCard():
 	var vc = $"../VillainDeck".draw()
+	$"../Chat".addText("Villain Deck drew " + $"../Chat".linkCard(vc))
 	if !vc:
 		#print("Game over")
 		return
@@ -291,3 +294,10 @@ func drawVilCard():
 		addBystander(vc)
 	else:
 		print("Unidentified: ", vc.identifier)
+	
+	if owedCards > 0:
+		owedCards -= 1
+		await drawVilCard()
+	
+	
+	#$"../Chat".addText($"../Chat".linkCard(vc) + " was drawn from Villain Deck")

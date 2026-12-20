@@ -5,6 +5,8 @@ signal hovOff
 
 var handPos
 var vp
+# Identifier is listing what type of card it is
+# Hero, Wound, Bystander, prob some other things
 var identifier
 var tName
 var isZoomable = true
@@ -12,6 +14,8 @@ var isMoving = false
 var moveTween
 
 var spritePath
+
+var chatLinkIdx
 
 var extraText = []
 var extraLabels = []

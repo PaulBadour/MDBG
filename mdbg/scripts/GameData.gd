@@ -531,7 +531,7 @@ static var GATHERING_STORM_CLOUDS = {
 	team = Teams.XMEN,
 	hClass = Classes.RANGED,
 	heroName = "Storm",
-	cardName = "Gathering Storm Clouds",
+	cardName = "Gathering Stormclouds",
 	spritePath = "res://cards/Base/Heros/Storm/Storm-GatheringStormClouds.png"
 }
 
@@ -751,100 +751,6 @@ static var BASE_HEROS = {
 	Heros.DEADPOOL : [HERE_HOLD_THIS, ODDBALL, CAN_I_GET_A_DO_OVER, RANDOM_ACTS_OF_UNKINDNESS],
 	Heros.ROGUE : [ENERGY_DRAIN, BORROWED_BRAWN, COPY_POWERS, STEAL_ABILITIES]
 }
-
-
-static func getCardCode(c):
-	if c.identifier == "Bystander":
-		return "-1,6"
-	if c.identifier == "Master Strike":
-		return "-1,5"
-	if c.identifier == "Twist":
-		return "-1,4"
-	if c.identifier == "Wound":
-		return "-1,3"
-	if c.heroName == "Hero":
-		if c.cardName == "SHIELD Agent":
-			return "-1,0"
-		elif c.cardName == "SHIELD Trooper":
-			return "-1,1"
-		elif c.cardName == "SHIELD Officer":
-			return "-1,2"
-	if c.identifier == "Hero":
-		for i in range(Heros.size()):
-			for j in range(4):
-				if BASE_HEROS[i][j].heroName == c.heroName and BASE_HEROS[i][j].cardName == c.cardName:
-					return str(i, ",", j)
-	elif c.identifier == "Villain":
-		for i in range(BASE_VILLAINS.size()):
-			for j in range(4):
-				if BASE_VILLAINS[i][j].name == c.cardName:
-					return str(-3 - i, ",",j)
-		for i in range(BASE_HENCHMEN.size()):
-			if BASE_VILLAINS[i].name == c.cardName:
-				return str("-2,",i)
-	assert(false)
-
-static func getCardFromCode(c: String):
-	match c:
-		"-1,0":
-			return SHIELD_AGENT
-		"-1,1":
-			return SHIELD_TROOPER
-		"-1,2":
-			return SHIELD_OFFICER
-		"-1,3":
-			return {identifier = "Wound"}
-		"-1,4":
-			return {identifier = "Twist"}
-		"-1,5":
-			return {identifier = "Master Strike"}
-		"-1,6":
-			return {identifier = "Bystander"}
-		_:
-			if c[0] == "-":
-				if c.begins_with("-2,"):
-					return BASE_HENCHMEN[int(c.substr(3, -1))]
-				else:
-					var i = int(c.substr(0, c.length()-2))
-					var j = int(c[-1])
-					return BASE_VILLAINS[i+3][j]
-			else:
-				var i = int(c.substr(0, c.length()-2))
-				var j = int(c[-1])
-				return BASE_HEROS[i][j]
-
-
-## ADD TO CARD MANAGER WHEN GENERATED
-static func generateCardFromCode(code):
-	var cInfo = getCardFromCode(code)
-	# Wound
-	if "identifier" in cInfo.keys():
-		var cScene = preload("res://Scenes/Card.tscn")
-		var c = cScene.instantiate()
-		match cInfo.identifier:
-			"Wound":
-				c.initSprite("res://cards/Base/Other/Wound.png")
-			"Twist":
-				c.initSprite("res://cards/Base/Other/SchemeTwist.png")
-			"Master Strike":
-				c.initSprite("res://cards/Base/Other/MasterStrike.png")
-			"Bystander":
-				c.initSprite("res://cards/Base/Other/Bystander.png")
-		c.identifier = cInfo.identifier
-		c.position = Vector2(-324, -332)
-		return c
-	elif "cost" in cInfo.keys():
-		var heroScene = preload("res://Scenes/Hero.tscn")
-		var h = heroScene.instantiate()
-		h.initHero(cInfo)
-		h.position = Vector2(-300, 115)
-		return h
-	else:
-		var vilScene = preload("res://Scenes/Villain.tscn")
-		var h = vilScene.instantiate()
-		h.initVil(cInfo)
-		h.position = Vector2(-300, 115)
-		return h
 
 
 static var ABOMINATION = {
@@ -1341,3 +1247,96 @@ static var BASE_SCHEMES = [
 	LeaderKillbot,
 	SecretInvasionSkrull
 ]
+
+static func getCardCode(c):
+	if c.identifier == "Bystander":
+		return "-1,6"
+	if c.identifier == "Master Strike":
+		return "-1,5"
+	if c.identifier == "Twist":
+		return "-1,4"
+	if c.identifier == "Wound":
+		return "-1,3"
+	if c.identifier == "Hero":
+		if c.heroName == "Hero":
+			if c.cardName == "SHIELD Agent":
+				return "-1,0"
+			elif c.cardName == "SHIELD Trooper":
+				return "-1,1"
+			elif c.cardName == "SHIELD Officer":
+				return "-1,2"
+		for i in range(Heros.size()):
+			for j in range(4):
+				if BASE_HEROS[i][j].heroName == c.heroName and BASE_HEROS[i][j].cardName == c.cardName:
+					return str(i, ",", j)
+	elif c.identifier == "Villain":
+		for i in range(BASE_VILLAINS.size()):
+			for j in range(BASE_VILLAINS[i].size()):
+				if BASE_VILLAINS[i].keys()[j].name == c.cardName:
+					return str(-3 - i, ",",j)
+		for i in range(BASE_HENCHMEN.size()):
+			if BASE_HENCHMEN[i].name == c.cardName:
+				return str("-2,",i)
+	assert(false)
+
+static func getCardFromCode(c: String):
+	match c:
+		"-1,0":
+			return SHIELD_AGENT
+		"-1,1":
+			return SHIELD_TROOPER
+		"-1,2":
+			return SHIELD_OFFICER
+		"-1,3":
+			return {identifier = "Wound"}
+		"-1,4":
+			return {identifier = "Twist"}
+		"-1,5":
+			return {identifier = "Master Strike"}
+		"-1,6":
+			return {identifier = "Bystander"}
+		_:
+			if c[0] == "-":
+				if c.begins_with("-2,"):
+					return BASE_HENCHMEN[int(c.substr(3, -1))]
+				else:
+					var i = int(c.substr(0, c.length()-2))
+					var j = int(c[-1])
+					return BASE_VILLAINS[(-1 * i)-3].keys()[j]
+			else:
+				var i = int(c.substr(0, c.length()-2))
+				var j = int(c[-1])
+				return BASE_HEROS[i][j]
+
+
+## ADD TO CARD MANAGER WHEN GENERATED
+static func generateCardFromCode(code):
+	var cInfo = getCardFromCode(code)
+	# Wound
+	if "identifier" in cInfo.keys():
+		var cScene = preload("res://Scenes/Card.tscn")
+		var c = cScene.instantiate()
+		match cInfo.identifier:
+			"Wound":
+				c.initSprite("res://cards/Base/Other/Wound.png")
+			"Twist":
+				c.initSprite("res://cards/Base/Other/SchemeTwist.png")
+			"Master Strike":
+				c.initSprite("res://cards/Base/Other/MasterStrike.png")
+			"Bystander":
+				c.initSprite("res://cards/Base/Other/Bystander.png")
+		c.identifier = cInfo.identifier
+		c.position = Vector2(-324, -332)
+		return c
+	elif "cost" in cInfo.keys():
+		var heroScene = preload("res://Scenes/Hero.tscn")
+		var h = heroScene.instantiate()
+		h.initHero(cInfo)
+		h.position = Vector2(-300, 115)
+		return h
+	else:
+		var vilScene = preload("res://Scenes/Villain.tscn")
+		var h = vilScene.instantiate()
+		h.initVil(cInfo)
+		h.position = Vector2(-300, 115)
+		return h

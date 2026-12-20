@@ -47,16 +47,19 @@ func _on_cancel_button_down() -> void:
 
 # Recruit button
 func _on_recruit_button_down() -> void:
+	var recruitedCard
 	var currRecruit = $"../Resources".recruit
 	if focused >= 0:
 		var cost = hq[focused].cost
 		if currRecruit >= cost:
+			recruitedCard = hq[focused]
 			if $"..".PLAYER_COUNT > 1:
 				$"../..".socket.send_text(str("Recruited:", focused))
 			$"../Resources".addRecruit(-cost)
 			$"../PlayerHand".deck.discardCard(hq[focused])
 			hq[focused] = null
 			fillHQ()
+		$"../Chat".addText($"../Chat".linkCard(recruitedCard) + " was recruited!")
 	else:
 		if currRecruit >= 3:
 			if $"..".PLAYER_COUNT > 1:
@@ -65,9 +68,11 @@ func _on_recruit_button_down() -> void:
 			addOfficer()
 			
 	$"../PlayerHand".killOrRecruit = true
+	
 	_on_cancel_button_down()
 
 func addOfficer(fake = false):
+	var recruitedOfficer
 	if officerCount == 1:
 		if fake:
 			if $"../CardManager".cardZoomed == displayOfficer:
@@ -81,7 +86,9 @@ func addOfficer(fake = false):
 		$"../PlayerHand".addCardToManager(newOfficer)
 		newOfficer.position = Vector2(-906, 906)
 		$"../PlayerHand".deck.discardCard(newOfficer)
+		recruitedOfficer = newOfficer
 	officerCount -= 1
+	$"../Chat".addText($"../Chat".linkCard(recruitedOfficer) + " was recruited!")
 
 func removeHero(ind):
 	hq[ind].position = Vector2(-324, 1626)

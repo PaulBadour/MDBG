@@ -16,18 +16,24 @@ func _ready() -> void:
 func draw(send=true):
 	if countLeft == 0:
 		return null
-	var c = cardScene.instantiate()
-	c.identifier = "Wound"
-	#c.position = Vector2(c.BASE_SIZE, c.BASE_SIZE) 
-	c.position = Vector2(0,-300)
-	$"../PlayerHand".addCardToManager(c)
-	c.initSprite(SPRITE_PATH)
+	
+	var c = makeWound()
+	
 	countLeft -= 1
 	updateLabel()
 	if $"../..".playerCount > 1 and send:
 		$"../..".socket.send_text("Wound")
 	if countLeft == 0 and $"../Scheme".sName == "The Legacy Virus":
 		await $"..".lose()
+	return c
+
+func makeWound():
+	var c = cardScene.instantiate()
+	c.identifier = "Wound"
+	#c.position = Vector2(c.BASE_SIZE, c.BASE_SIZE) 
+	c.position = Vector2(0,-300)
+	$"../PlayerHand".addCardToManager(c)
+	c.initSprite(SPRITE_PATH)
 	return c
 
 func updateLabel():

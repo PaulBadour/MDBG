@@ -9,10 +9,6 @@ var yourTurn = false
 # Called when the node enters the scene tree for the first time.
 func _init():
 	randomize()
-	#scheme = GameData.PowerCosmicCube
-	#mastermind = GameData.RED_SKULL
-	#villains = [GameData.RADIATION_VILLAINS, GameData.RADIATION_VILLAINS, GameData.HENCHMAN_SENTINEL]
-	#heros = [GameData.Heros.IRON_MAN, GameData.Heros.CYCLOPS, GameData.Heros.HAWKEYE, GameData.Heros.WOLVERINE, GameData.Heros.SPIDER_MAN]
 
 func start():
 	PLAYER_COUNT = $"..".playerCount

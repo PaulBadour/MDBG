@@ -7,9 +7,10 @@ V = Vicpile
 P = Played
 K = KO Pile
 I = Info
-T = Tactic
+T = Tactics
 S = Escape
-W = Debug (in Player hnad)
+N = Debug (in Player hand)
+W = add wound
 '''
 
 var isFocused = false
@@ -39,31 +40,23 @@ func _input(event):
 		get_tree().quit()
 	if (event is InputEventKey and event.keycode == KEY_SPACE and !event.is_echo()) or (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_MIDDLE):
 		if event.is_pressed() and !cardDragged and !cardZoomed:
+			#print('Pressed')
 			var c = findCard()
 			if c and c.isZoomable and !c.isMoving and (!autoplaying or c not in $"../PlayerHand".playerHand):
-				cardZoomed = c
-				oldZoomPos = c.position
-				oldZoomZ = c.z_index
-				c.position = Vector2(screenSize.x / 2.0, screenSize.y / 2.0)
-				c.scale = Vector2(ZOOM_SCALE, ZOOM_SCALE)
-				c.z_index = 100
-				$"../ExtraLabels".showLabel(c.getExtraText())
+				zoomCard(c)
+			if $"../Chat".hoveredMeta:
+				#print("About to zoom")
+				$"../Chat/CardZoomManager".zoomCard()
 		elif event.is_released() and cardZoomed:
-			unzoomCard()
-			#cardZoomed.position = oldZoomPos
-			#cardZoomed.scale = Vector2(BASE_SIZE, BASE_SIZE)
-			#cardZoomed.z_index = oldZoomZ
-			#hoverOff(cardZoomed)
-			#$"../ExtraLabels".removeLabel()
-			#cardZoomed = null
+			if $"../Chat/CardZoomManager".zoomedCard:
+				$"../Chat/CardZoomManager".unzoomCard()
+			else:
+				unzoomCard()
+
 	# DEBUG
 	if event is InputEventKey and event.keycode == KEY_N and !event.is_echo() and event.is_pressed():
-		var c = findCard(false)
-		if c:
-			c = c[0]
-			print(c)
-			if c.identifier == "Villain":
-				print(c.bystanders)
+		var topCard = $"../PlayerHand".deck.getTop()[0]
+		$"../Chat".addText($"../Chat".linkCard(topCard) + " is the next card in the deck")
 
 	if $"../BlackScreen".isCovered and seeingDeck == null:
 		return
@@ -153,16 +146,20 @@ func _input(event):
 		if event.is_pressed() and !seeingDeck:
 			$"../PlayerHand"._on_button_button_down()
 
-	
+func zoomCard(c):
+	cardZoomed = c
+	oldZoomPos = c.position
+	oldZoomZ = c.z_index
+	c.position = Vector2(screenSize.x / 2.0, screenSize.y / 2.0)
+	c.scale = Vector2(ZOOM_SCALE, ZOOM_SCALE)
+	c.z_index = 100
+	$"../ExtraLabels".showLabel(c.getExtraText())
 
 func unzoomCard():
 	if cardZoomed:
-		#$"../PlayerHand".animateCard(cardZoomed, oldZoomPos)
-		#$"../PlayerHand".animateZ(cardZoomed, oldZoomZ)
 		cardZoomed.position = oldZoomPos
 		cardZoomed.scale = Vector2(BASE_SIZE, BASE_SIZE)
 		cardZoomed.z_index = oldZoomZ
-		#hoverOff(cardZoomed)
 		$"../ExtraLabels".removeLabel()
 		cardZoomed = null
 
@@ -251,7 +248,7 @@ func _process(delta: float) -> void:
 			highlightCard(cardHovering, false)
 			isHovering = false
 			cardHovering = null
-		if card and !isHovering and !cardZoomed and !isFocused and card in $"../PlayerHand".playerHand and !card.isMoving and !$"../BlackScreen".isCovered:
+		if card and !isHovering and !cardZoomed and !isFocused and card in $"../PlayerHand".playerHand and !card.isMoving and !$"../BlackScreen".isCovered and !autoplaying:
 			isHovering = true
 			highlightCard(card, true)
 			cardHovering = card

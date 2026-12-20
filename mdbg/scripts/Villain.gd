@@ -42,6 +42,8 @@ func rescueBystander():
 		b = bystanders.pop_front()
 		if get_parent().get_node("../Scheme").sName == "Midtown Bank Robbery":
 			attack -= 1
+			if bystanders.size() == 0:
+				removeExtraText("Modifier-MidtownBankRobbery")
 		if bystanders.size() == 0:
 			clearBystanders()
 	return b

@@ -35,6 +35,8 @@ func captureBystander(b):
 			editExtraText(str("Bystanders: ", bystanders.size()), "Bystanders")
 			if par.get_node("../Scheme").sName == "Midtown Bank Robbery":
 				attack += 1
+		var chat = par.get_node("../Chat")
+		chat.addText(str(chat.linkCard(self), " captured a ", chat.linkCard(b)))
 
 func rescueBystander():
 	var b

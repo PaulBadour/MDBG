@@ -11,6 +11,7 @@ var ignoreSend = false
 
 func addCards(i):
 	super(i)
+	$"../Chat".addText($"../Chat".linkCard(i) + " was KO'd")
 	#print("Adding ", i)
 	if ignoreSend:
 		#print("Ignore Send")

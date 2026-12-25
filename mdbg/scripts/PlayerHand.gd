@@ -154,9 +154,10 @@ func discardCard(c, endOfTurn = false):
 	playerHand.erase(c)
 	deck.discardCard(c)
 
-func deleteCard(c):
+func deleteCard(c, skipUpdate = false):
 	playerHand.erase(c)
-	updateHandPositions()
+	if !skipUpdate:
+		updateHandPositions()
 
 func drawCard(c=null):
 	var d = deck.draw(c)

@@ -6,6 +6,8 @@ var username
 var host
 var yourTurn = false
 
+var turnNumber = 1
+
 # Called when the node enters the scene tree for the first time.
 func _init():
 	randomize()
@@ -38,6 +40,8 @@ func tie():
 	#return host and PLAYER_COUNT > 1
 
 func newTurn():
+	$Chat.addText("-----------------\nTurn Number " + str(turnNumber))
+	turnNumber += 1
 	if $"..".turn == $"..".username:
 		yourTurn = true
 		$EndTurn.visible = true

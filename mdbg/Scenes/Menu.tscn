@@ -68,11 +68,27 @@ offset_right = 402.0
 offset_bottom = 645.0
 placeholder_text = "Username"
 
+[node name="LobbyCode" type="LineEdit" parent="."]
+visible = false
+offset_left = 680.0
+offset_top = 645.0
+offset_right = 821.0
+offset_bottom = 682.0
+placeholder_text = "Lobby Code"
+
 [node name="MemberLabel" type="Label" parent="."]
+visible = false
 offset_left = 929.0
 offset_top = 456.0
 offset_right = 1154.0
 offset_bottom = 588.0
+
+[node name="LobbyCodeDisplay" type="Label" parent="."]
+visible = false
+offset_left = 929.0
+offset_top = 269.0
+offset_right = 1154.0
+offset_bottom = 401.0
 
 [connection signal="button_down" from="JoinButton" to="." method="_on_button_button_down"]
 [connection signal="button_down" from="HostButton" to="." method="_on_host_button_button_down"]

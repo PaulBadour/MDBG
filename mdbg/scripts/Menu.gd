@@ -6,11 +6,7 @@ var villains
 var heros
 
 var scheme_override = {}
-
-#3.21.168.204:8080
-var ip = "3.21.168.204"
-var port = "8080"
-var websocket_url = str("ws://", ip, ":", port)
+var websocket_url = str("wss://mdbg-digital.duckdns.org")
 var socket = WebSocketPeer.new()
 var host
 
@@ -35,6 +31,8 @@ signal villainShuffleCodeRecieved
 signal firstTurnRecieved
 signal setupCodeReceived
 signal connectedSignal
+signal joinResponse
+var joinResponseCode = 0
 
 func _notification(what):
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
@@ -91,6 +89,7 @@ func _process(delta: float) -> void:
 				var packet = socket.get_packet()
 				if socket.was_string_packet():
 					var packet_text = packet.get_string_from_utf8()
+					print(packet_text)
 					if packet_text == "Pong":
 						emit_signal("connectedSignal")
 						socket.send_text(str("Uname:", username))
@@ -138,6 +137,7 @@ func _process(delta: float) -> void:
 					elif packet_text.begins_with("Tactic:"):
 						#print("Tactic received : ", packet_text)
 						var f = int(packet_text.substr(7, packet_text.length()))
+						gNode.get_node("Mastermind").sendTacticMessage(f)
 						gNode.get_node("Mastermind").removeTactic(f)
 					elif packet_text.begins_with("Wound"):
 						gNode.get_node("Wounds").draw(false)
@@ -166,6 +166,18 @@ func _process(delta: float) -> void:
 					elif packet_text.begins_with("Lobby:"):
 						var lText = packet_text.substr(6, -1)
 						$MemberLabel.text = lText
+						joinResponseCode = 1
+						emit_signal("joinResponse")
+					elif packet_text == "nolobby":
+						print("Incorect lobby code")
+						emit_signal("joinResponse")
+					elif packet_text.begins_with("HostCode:"):
+						var lText = packet_text.substr(9, -1)
+						$LobbyCodeDisplay.text = str("Lobby Code: ", lText)
+					elif packet_text.begins_with("CapBys:"):
+						var lText = packet_text.substr(7, -1)
+						var vil = gNode.getnode("City").city[int(lText)]
+						vil.captureBystander()
 					elif host:
 						print("Host: ", packet_text)
 					else:
@@ -194,21 +206,38 @@ func _on_host_button_button_down() -> void:
 	$HostButton.visible = false
 	$BackButton.visible = false
 	$StartButton.visible = true
+	$MemberLabel.visible = true
 	$MemberLabel.text = username
 	host = true
 	#username = "host"
 	socket.send_text("Create Lobby")
 	$StartButton.visible = true
+	$LobbyCodeDisplay.visible = true
+	$LobbyCode.visible = false
+	
 
 # Join Button
 func _on_button_button_down() -> void:
+	var c = $LobbyCode.text
+	if c.length() != 4:
+		return
+	socket.send_text(str("Join Lobby:", c))
+	await joinResponse
+	
+	if joinResponseCode == 0:
+		return
+	
+	joinResponseCode = 0
+	
 	$JoinButton.visible = false
 	$HostButton.visible = false
 	$BackButton.visible = false
 	$LeaveButton.visible = true
+	$LobbyCode.visible = false
+	$MemberLabel.visible = true
 	host = false
 	#username = "joiner"
-	socket.send_text("Join Lobby")
+	#socket.send_text("Join Lobby")
 
 # Start Button
 func _on_start_button_button_down() -> void:
@@ -303,8 +332,9 @@ func setup(c = null):
 		if playerCount == 1:
 			while !GameData.BASE_SCHEMES[snum[0]].solo:
 				snum = generateChoices(1, GameData.BASE_SCHEMES.size())
-		#snum = [2]
+		#snum = [3]
 		code.append_array(snum)
+		
 		var tempS = GameData.BASE_SCHEMES[code[0]]
 		if tempS.sName == "Negative Zone Prison Breakout":
 			henchCount += 1
@@ -312,6 +342,7 @@ func setup(c = null):
 			heroCount = 6
 			vils.append(GameData.BASE_VILLAINS.find(GameData.SKRULLS_VILLAINS))
 		code.append_array(generateChoices(1, GameData.BASE_MASTERMINDS.size()))
+		#code.append(1)
 		var mmind = GameData.BASE_MASTERMINDS[code[1]]
 		var leads = mmind.leads
 		
@@ -365,6 +396,7 @@ func _on_multiplayer_button_button_down() -> void:
 	$MultiplayerButton.visible = false
 	$HostButton.visible = true
 	$JoinButton.visible = true
+	$LobbyCode.visible = true
 	$BackButton.visible = true
 	$Username.editable = false
 

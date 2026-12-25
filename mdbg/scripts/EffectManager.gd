@@ -59,7 +59,7 @@ var links = {
 	"Black Widow-Covert Operation" : Covert_Operation,
 	"Black Widow-Silent Sniper" : Silent_Sniper,
 	"Storm-Lightning Bolt" : Lightning_Bolt,
-	"Storm-Gathering Storm Clouds" : Gathering_Storm_Clouds,
+	"Storm-Gathering Stormclouds" : Gathering_Storm_Clouds,
 	"Storm-Spinning Cyclone" : Spinning_Cyclone,
 	"Storm-Tidal Wave" : Tidal_Wave,
 	"Thor-Surge of Power" : Surge_of_Power,
@@ -596,7 +596,7 @@ func Hypnotic_Charm():
 	var f2 = func():
 		emit_signal("finishCustom")
 	
-	await $"../BlackScreen".customChoices(["Discard", "Put back"], [f1, f2], $"../PlayerHand".deck.getTop(1), "Discard top card of deck or put it back")
+	await $"../BlackScreen".customChoices(["Discard", "Put back"], [f1, f2], $"../PlayerHand".deck.getTop(1)[0], "Discard top card of deck or put it back")
 	
 	if cAbil:
 		while gambitDataCount < pList.size():
@@ -659,6 +659,9 @@ func HoldThis_ForaSecond():
 		var r = await $"../BlackScreen".customCardChoices(1, 1, "Capture bystander", v, false, "Choose Villain to capture bystander")
 		r = r[0]
 		r.captureBystander($"../Bystanders".draw())
+		if $"../..".playerCount > 1:
+			var idx = $"../City".city.find(r)
+			$"../..".socket.send_text(str("CapBys:", idx))
 
 func Oddball():
 	var nums = []
@@ -1037,6 +1040,7 @@ func Juggernaut_esc():
 	$"../BlackScreen".toggleLockCheck()
 
 func Mystique_esc():
+	#$"../EscapePile".removeCard("Mystique")
 	await $"../Scheme".twist()
 
 func Sabretooth_fight_esc():
@@ -1193,7 +1197,7 @@ signal updatedMelterData
 
 func Melter_fight():
 	var pList = $"../..".getOrderedPlayerList()
-	melterData[pList[0]] = $"../PlayerHand".deck.getTop(1)
+	melterData[pList[0]] = $"../PlayerHand".deck.getTop(1)[0]
 	for i in range(1, pList.size()):
 		melterData[pList[i]] = null
 	
@@ -1207,7 +1211,7 @@ func Melter_fight():
 	var f2 = func():
 		emit_signal("finishCustom")
 	
-	await $"../BlackScreen".customChoices(["KO", "Put back"], [f1, f2], $"../PlayerHand".deck.getTop(1), "KO top card of deck or put it back")
+	await $"../BlackScreen".customChoices(["KO", "Put back"], [f1, f2], $"../PlayerHand".deck.getTop(1)[0], "KO top card of deck or put it back")
 	
 	while dataCount < pList.size():
 		await updatedMelterData
@@ -1237,7 +1241,7 @@ func Melter_fight():
 func Melter_fight_aop(choice: String):
 	# Requesting data to be sent
 	if choice == ",":
-		var c = $"../PlayerHand".deck.getTop(1)
+		var c = $"../PlayerHand".deck.getTop(1)[0]
 		if !c:
 			return
 		var code = str($"..".username, ",", GameData.getCardCode(c))
@@ -1405,9 +1409,6 @@ func Monarchs_Decree():
 		var f2 = func():
 			if $"../..".playerCount > 1:
 				$"../..".socket.send_text("CardEffect:Dr. Doom-Monarch's Decree:2")
-			#$"../BlackScreen".disappear()
-			#$"../BlackScreen".deleteCustomButtons()
-			#await $"../BlackScreen".chooseCardDiscard(1, 1)
 			emit_signal("finishCustom")
 			
 		await $"../BlackScreen".customChoices(["Draw", "Discard"], [f1, f2], null, "Choose: All other players draw a card or discard a card")
@@ -1586,6 +1587,7 @@ func SuperHeroCivilWar_setup():
 func SuperHeroCivilWar_twist(t: int):
 	assert(t > 0)
 	for i in range(5):
+		$"../KODeck".ignoreSend = true
 		await $"../HQ".KOhero($"../HQ".hq[i], false)
 
 func PortalsDarkDimenstion_twist(t: int):

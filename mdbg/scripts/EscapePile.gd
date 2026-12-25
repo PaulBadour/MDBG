@@ -35,6 +35,9 @@ func countSkrullInvasion():
 
 func addCards(c):
 	super(c)
+	if c.identifier == "Villain" and c.cardName == "Mystique":
+		removeCard("Mystique")
+		return
 	if $"../Scheme".sName == "Negative Zone Prison Breakout" and countVils() >= 12:
 		await $"..".lose()
 	if $"../Scheme".sName == "Midtown Bank Robbery" and countBystanders() >= 8:
@@ -45,3 +48,10 @@ func addCards(c):
 		addCards(c.extraData)
 	if $"../Scheme".sName == "Secret Invasion of the Skrull Shapeshifters" and countSkrullInvasion() >= 6:
 		await $"..".lose()
+
+func removeCard(n):
+	for i in cards:
+		if i.identifier == "Villain" and i.cardName == n:
+			cards.erase(i)
+			return true
+	assert(false)

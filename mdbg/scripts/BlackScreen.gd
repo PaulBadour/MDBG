@@ -170,7 +170,7 @@ func chooseCardDiscard(minDisc, maxDisc, exclude=true, displayText=null):
 		await $"../PlayerHand".discardCard(i)
 		i.position = Vector2(-500, -500)
 
-	stopShowCards()
+	await stopShowCards()
 	
 	
 	$"../PlayerHand".updateHandPositions(true)
@@ -220,26 +220,18 @@ func chooseCardKO(minKO, maxKO, locations, filter=null, displayText=null):
 	for i in clicked:
 		
 		$"../KODeck".addCards(i)
-		#print("Adding ", i, " To KO")
 		if i in hand:
-			#print("Removing hand wound")
-			$"../PlayerHand".deleteCard(i)
-			await $"../PlayerHand".updateHandPositions()
-			#i.position = Vector2(-500, -500)
+			$"../PlayerHand".deleteCard(i, true)
+			
 		if i in $"../PlayerHand".deck.discard:
-			#print("Removing deck wound")
 			$"../PlayerHand".deck.discard.erase(i)
-			#i.position = Vector2(-500, -500)
 			$"../PlayerHand".updateDiscardCount($"../PlayerHand".deck.discard.size())
-		#if i in $"../PlayerHand".played:
-			#$"../PlayerHand".played.erase(i)
 		i.position = Vector2(-500, -500)
-		
 
 	
 	var c = clicked.size()
-	stopShowCards()
-	$"../PlayerHand".updateHandPositions()
+	await stopShowCards()
+	await $"../PlayerHand".updateHandPositions(true)
 	if c == 0:
 		return false
 	
@@ -265,7 +257,7 @@ func orderTopDeck(num):
 	for i in range(clicked.size()):
 		hand.deck.cards[i] = clicked[i]
 		clicked[i].position = Vector2(2500, 0)
-	stopShowCards()
+	await stopShowCards()
 	return true
 
 # Ko cards from deck
@@ -296,7 +288,7 @@ func KOFromDeck(minKO, maxKO, number, displayText=null):
 		deck.cards.erase(i)
 	deck.updateDrawCount()
 
-	stopShowCards()
+	await stopShowCards()
 
 	if clicked.size() == 0:
 		return false
@@ -331,7 +323,7 @@ func discardFromDeck(minDisc, maxDisc, number):
 	deck.updateDrawCount()
 	deck.updateDiscardCount()
 
-	stopShowCards()
+	await stopShowCards()
 
 	if clicked.size() == 0:
 		return false
@@ -386,7 +378,7 @@ func customChoices(text : Array, funcs : Array, displayCard=null, displayText=nu
 		displayCard.z_index = oldz
 		displayCard.isZoomable = oldisz
 	deleteCustomButtons()
-	stopShowCards()
+	await stopShowCards()
 	inCustom = false
 	
 	if responseInt != -1:
@@ -421,7 +413,7 @@ func customCardChoices(minChoices, maxChoices, buttonText, cards, ignoreClickMov
 				valid = true
 	var c = clicked.duplicate(true)
 	button.queue_free()
-	stopShowCards(ignoreClickMoving)
+	await stopShowCards(ignoreClickMoving)
 	return c
 
 # Shows a list of cards with custom buttons
@@ -446,7 +438,7 @@ func customChoicesWithCards(text : Array, funcs : Array, cards, displayText=null
 	await $"../EffectManager".finishCustom
 	
 	deleteCustomButtons()
-	stopShowCards()
+	await stopShowCards()
 	inCustom = false
 
 func deleteCustomButtons():
@@ -477,7 +469,7 @@ func KOfromHQ(filter, displayText=null):
 	$"../HQ".KOhero(clicked[0])
 	
 	
-	stopShowCards()
+	await stopShowCards()
 	return true
 
 # Used when you get to choose allocation of attack/recruit points
@@ -563,6 +555,10 @@ func showInfoPanel():
 	await appear()
 	l.position = Vector2(1000, 500)
 	l.text = str(schemeText, mastermindText, heroText, villainText, "Player Count: ", $"../..".playerCount)
+
+func standby():
+	showCards([], false, "Waiting...")
+	await stopShowCards()
 
 func stopShowInfoPanel():
 	var l = get_node("Info")

@@ -67,3 +67,6 @@ func captureBystander(b):
 		mCard.addExtraText("Bystanders: 1", "Bystanders")
 	else:
 		mCard.editExtraText(str("Bystanders: ", bystanders.size()), "Bystanders")
+
+func sendTacticMessage(idx):
+	$"../Chat".addText($"../Chat".linkCard(tactics[idx]) + " tactic was defeated")

@@ -33,6 +33,7 @@ var owedCards = 0
 func _ready() -> void:
 	for i in range(5):
 		cityZones[i] = [(START_X - (i*DECR)) - (CARD_SIZE_X/2.0), (START_X - (i*DECR)) + (CARD_SIZE_X/2.0)]
+	print(cityZones)
 
 func focus(zone):
 	if focused == null:
@@ -101,15 +102,20 @@ func _on_fight_button_down(autoKill=null) -> void:
 			if !didPrereq and !skipChecks and $"../Mastermind".getFuncName() in $"../EffectManager".mastermind_prereqs.keys():
 				if !$"../EffectManager".mastermind_prereqs[$"../Mastermind".getFuncName()].call():
 					return
+			
+			$"../Chat".addText("The Mastermind was attacked!")
+			
 			if !skipChecks and attack > 0:
 				$"../Resources".addAttack(-attack)
 			var t = $"../Mastermind".drawTactic()
 			$"../PlayerHand".vicPile.append(t)
+			
+			$"../Chat".addText($"../Chat".linkCard(t) + " was the earned tactic")
+			
 			for i in $"../Mastermind".bystanders:
 				$"../PlayerHand".vicPile.append(i)
 			
 			$"../Mastermind".clearBystanders()
-			#$"../PlayerHand".killOrRecruit = true
 			killed = true
 
 			var fName = str($"../Mastermind".mName, "-", t.tName)
@@ -117,7 +123,7 @@ func _on_fight_button_down(autoKill=null) -> void:
 				await $"../EffectManager".tactic_fight[fName].call()
 			
 			if $"../Mastermind".tactics.size() == 0:
-				$"..".win()
+				await $"..".win()
 			
 	else:
 		attack = city[focused].attack
@@ -214,12 +220,17 @@ func addToCity(c):
 		c = newC
 	
 	if esc:
+		$"../Chat".addText($"../Chat".linkCard(c) + " escaped from the city!")
 		$"../EscapePile".addCards(c)
 		$"../PlayerHand".animateCard(c, OOS)
 		if c.getFuncName() in $"../EffectManager".villain_escape.keys():
 			await $"../EffectManager".villain_escape[c.getFuncName()].call()
+		$"../BlackScreen".toggleLockCheck()
 		if $"..".yourTurn:
 			await $"../BlackScreen".KOfromHQ($"../EffectManager".sixCostFilter, "KO hero from HQ")
+		else:
+			await $"../BlackScreen".standby()
+		$"../BlackScreen".toggleLockCheck()
 
 		if c.bystanders.size() > 0:
 			for i in c.bystanders:
@@ -250,6 +261,7 @@ func removeVil(ind):
 		focused = ind
 		await $"../EffectManager".villain_aopfight[card.getFuncName()].call()
 		focused = null
+	$"../Chat".addText($"../Chat".linkCard(card) + " was defeated!")
 	foughtVil = null
 	
 func reveal(c):
@@ -270,10 +282,9 @@ func calcCardPosition(ind):
 
 func drawVilCard():
 	var vc = $"../VillainDeck".draw()
-	$"../Chat".addText("Villain Deck drew " + $"../Chat".linkCard(vc))
 	if !vc:
-		#print("Game over")
 		return
+	$"../Chat".addText("Villain Deck drew " + $"../Chat".linkCard(vc))
 	await reveal(vc)
 	if vc.identifier == "Villain":
 		#print("Vil")
